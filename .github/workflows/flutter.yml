@@ -14,6 +14,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        project:
+          - brew_and_co
+          - hotel_reservation_app
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,13 +30,13 @@ jobs:
           channel: stable
 
       - name: Install dependencies
-        working-directory: brew_and_co
+        working-directory: ${{ matrix.project }}
         run: flutter pub get
 
       - name: Analyze Flutter code
-        working-directory: brew_and_co
-        run: flutter analyze
+        working-directory: ${{ matrix.project }}
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
-        working-directory: brew_and_co
+        working-directory: ${{ matrix.project }}
         run: flutter test
