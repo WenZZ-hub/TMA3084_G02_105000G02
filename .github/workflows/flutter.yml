@@ -37,6 +37,42 @@ jobs:
         working-directory: ${{ matrix.project }}
         run: flutter analyze --no-fatal-infos
 
+      
       - name: Run tests
-        working-directory: ${{ matrix.project }}
+        if: matrix.project != 'hotel_reservation_app'
+        run: flutter test
+
+      - name: Run tests with coverage
+        if: matrix.project == 'hotel_reservation_app'
+        run: flutter test --coverage
+
+      - name: Check minimum 60% coverage
+        if: matrix.project == 'hotel_reservation_app'
+        run: |
+          awk -F: '
+            /^LF:/ { found += $2 }
+            /^LH:/ { hit += $2 }
+            END {
+              if (found == 0) {
+                print "No coverage data found."
+                exit 2
+              }
+              coverage = (hit / found) * 100
+              printf "Line coverage: %.2f%%\n", coverage
+              if (coverage < 60) {
+                print "Coverage is below 60%."
+                exit 1
+              }
+              print "Coverage requirement passed."
+            }
+          ' coverage/lcov.info
+
+      - name: Upload coverage report
+        if: matrix.project == 'hotel_reservation_app'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hotel-reservation-coverage
+          path: hotel_reservation_app/coverage/lcov.info
+          if-no-files-found: error
+matrix.project }}
         run: flutter test
