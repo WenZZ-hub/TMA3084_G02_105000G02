@@ -37,17 +37,19 @@ jobs:
         working-directory: ${{ matrix.project }}
         run: flutter analyze --no-fatal-infos
 
-      
       - name: Run tests
         if: matrix.project != 'hotel_reservation_app'
+        working-directory: ${{ matrix.project }}
         run: flutter test
 
       - name: Run tests with coverage
         if: matrix.project == 'hotel_reservation_app'
+        working-directory: ${{ matrix.project }}
         run: flutter test --coverage
 
       - name: Check minimum 60% coverage
         if: matrix.project == 'hotel_reservation_app'
+        working-directory: ${{ matrix.project }}
         run: |
           awk -F: '
             /^LF:/ { found += $2 }
@@ -74,5 +76,3 @@ jobs:
           name: hotel-reservation-coverage
           path: hotel_reservation_app/coverage/lcov.info
           if-no-files-found: error
-matrix.project }}
-        run: flutter test
