@@ -1,9 +1,19 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 
-import 'package:flutter/material.dart';
+import 'firebase_options.dart';
+import 'login_page.dart';
 
-import 'booking_form_page.dart';
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-void main() {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: const AndroidDebugProvider(),
+  );
+
   runApp(const HotelReservationApp());
 }
 
@@ -16,12 +26,10 @@ class HotelReservationApp extends StatelessWidget {
       title: 'Hotel Reservation App',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.teal,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
         useMaterial3: true,
       ),
-      home: const BookingFormPage(),
+      home: const LoginPage(),
     );
   }
 }
