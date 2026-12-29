@@ -1,8 +1,9 @@
+import 'package:material_ui/material_ui.dart';
 
-import 'package:flutter/material.dart';
-
+import 'map_page.dart';
 import 'room_list_page.dart';
 import 'validators.dart';
+import 'ai_page.dart';
 
 class BookingFormPage extends StatefulWidget {
   const BookingFormPage({super.key});
@@ -29,13 +30,12 @@ class _BookingFormPageState extends State<BookingFormPage> {
     super.dispose();
   }
 
+  // Navigate to room selection
   void _reserveRoom() {
-    // Validate all form fields before continuing.
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    // Open the room selection page when all fields are valid.
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -46,6 +46,22 @@ class _BookingFormPageState extends State<BookingFormPage> {
           breakfastIncluded: _breakfastIncluded,
         ),
       ),
+    );
+  }
+
+  // Navigate to AI Assistant
+  void _openAI() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AIPage()),
+    );
+  }
+
+  // Navigate to Hotel Map
+  void _openMap() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const MapPage()),
     );
   }
 
@@ -70,8 +86,36 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
             const SizedBox(height: 8),
 
-            const Text(
-              'Enter your details to reserve a hotel room.',
+            const Text('Enter your details to reserve a hotel room.'),
+
+            const SizedBox(height: 20),
+
+            // AI Hotel Assistant
+            Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.smart_toy,
+                  color: Colors.teal,
+                  size: 32,
+                ),
+                title: const Text('AI Hotel Assistant'),
+                subtitle: const Text('Ask Gemini about hotel reservations.'),
+                trailing: const Icon(Icons.arrow_forward_ios),
+                onTap: _openAI,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Hotel Location Map
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.map, color: Colors.teal, size: 32),
+                title: const Text('Hotel Location Map'),
+                subtitle: const Text('Find hotels and view nearby locations.'),
+                trailing: const Icon(Icons.arrow_forward_ios),
+                onTap: _openMap,
+              ),
             ),
 
             const SizedBox(height: 24),
@@ -116,9 +160,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                       context: context,
                       initialDate: _checkInDate ?? DateTime.now(),
                       firstDate: DateTime.now(),
-                      lastDate: DateTime.now().add(
-                        const Duration(days: 365),
-                      ),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
                     );
 
                     if (selectedDate != null) {
@@ -140,8 +182,8 @@ class _BookingFormPageState extends State<BookingFormPage> {
                       _checkInDate == null
                           ? 'Select check-in date'
                           : '${_checkInDate!.day}/'
-                              '${_checkInDate!.month}/'
-                              '${_checkInDate!.year}',
+                                '${_checkInDate!.month}/'
+                                '${_checkInDate!.year}',
                     ),
                   ),
                 );
@@ -181,18 +223,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
             SegmentedButton<String>(
               segments: const [
-                ButtonSegment(
-                  value: 'Double',
-                  label: Text('Double'),
-                ),
-                ButtonSegment(
-                  value: 'King',
-                  label: Text('King'),
-                ),
-                ButtonSegment(
-                  value: 'Family',
-                  label: Text('Family'),
-                ),
+                ButtonSegment(value: 'Double', label: Text('Double')),
+                ButtonSegment(value: 'King', label: Text('King')),
+                ButtonSegment(value: 'Family', label: Text('Family')),
               ],
               selected: {_selectedRoom},
               onSelectionChanged: (selection) {
@@ -208,9 +241,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Include Breakfast'),
-              subtitle: const Text(
-                'Add breakfast to your reservation',
-              ),
+              subtitle: const Text('Add breakfast to your reservation'),
               value: _breakfastIncluded,
               onChanged: (value) {
                 setState(() {
@@ -231,11 +262,8 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   children: [
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
-                      controlAffinity:
-                          ListTileControlAffinity.leading,
-                      title: const Text(
-                        'I accept the hotel policy',
-                      ),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: const Text('I accept the hotel policy'),
                       value: field.value ?? false,
                       onChanged: (value) {
                         field.didChange(value ?? false);
